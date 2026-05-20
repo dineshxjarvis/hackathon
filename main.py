@@ -35,25 +35,25 @@ app.add_middleware(
 )
 
 # Import modules
-from .whatsapp import handle_message, format_whatsapp_response
-from .mandi_webhook import process_mandi_sale, get_mandi_prices
+from whatsapp import handle_message, format_whatsapp_response
+from mandi_webhook import process_mandi_sale, get_mandi_prices
+from agri_stack import get_all_farmers, get_all_loans, add_farmer, get_farmer_data, get_farmer_by_mobile_exact, delete_farmer, update_farmer_fields
+from services.credit_engine import CreditScorer
+from fastapi.responses import HTMLResponse
+
+credit_scorer = CreditScorer()
 
 # --- ENDPOINTS ---
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 async def root():
-    """Root endpoint - API status"""
-    return {
-        "message": "🌾 AgriFlow Running!",
-        "version": "1.0.0",
-        "endpoints": {
-            "health": "/health",
-            "docs": "/docs",
-            "whatsapp": "POST /webhook/whatsapp",
-            "mandi": "POST /webhook/mandi",
-            "mandi_prices": "GET /mandi-prices/{district}"
-        }
-    }
+    """Root endpoint - Serves AgriFlow Interactive Dashboard UI"""
+    try:
+        with open("dashboard.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read(), status_code=200)
+    except Exception as e:
+        logger.error(f"Error serving dashboard.html: {e}")
+        return HTMLResponse(content=f"<h1>AgriFlow Dashboard Error</h1><p>{str(e)}</p>", status_code=500)
 
 @app.get("/health")
 async def health_check():
@@ -83,7 +83,7 @@ async def whatsapp_webhook(request: Request):
         logger.info(f"WhatsApp from {from_number}: {message_body}")
         
         # Process message through bot
-        response_text, response_type = handle_message(message_body, from_number)
+        response_text, response_type = await handle_message(message_body, from_number)
         
         # Format as TwiML XML
         twiml = format_whatsapp_response(response_text)
@@ -167,6 +167,101 @@ async def test_endpoint():
         "timestamp": "2025-01-13"
     }
 
+@app.get("/api/farmers")
+async def get_farmers():
+    """Get all registered farmers"""
+    return get_all_farmers()
+
+@app.post("/api/farmers")
+async def create_farmer(request: Request):
+    """Add a new farmer to the database"""
+    try:
+        data = await request.json()
+        
+        # Validate required fields
+        required = ["name", "mobile", "district", "crop", "land_acres"]
+        if not all(field in data for field in required):
+            return {"status": "error", "message": f"Missing required fields: {', '.join(required)}"}
+            
+        mobile = str(data["mobile"]).strip()
+        if not mobile:
+            return {"status": "error", "message": "Mobile number cannot be empty."}
+            
+        # Check if already exists using exact match to prevent false positives from fuzzy last-4 logic
+        existing = get_farmer_by_mobile_exact(mobile)
+        if existing:
+            return {"status": "error", "message": f"A farmer with mobile number {mobile} already exists."}
+            
+        # Extract fields with default values for soil chemistry if not provided
+        farmer_data = {
+            "name": str(data["name"]).strip(),
+            "mobile": mobile,
+            "district": str(data["district"]).strip(),
+            "crop": str(data["crop"]).strip(),
+            "land_acres": float(data.get("land_acres", 2.5)),
+            "soil_ph": float(data.get("soil_ph", 6.5)),
+            "ndvi": float(data.get("ndvi", 0.75)),
+            "dcs_score": float(data.get("dcs_score", 0.0)),
+            "nitrogen": float(data.get("nitrogen", 80.0)),
+            "phosphorus": float(data.get("phosphorus", 40.0)),
+            "potassium": float(data.get("potassium", 40.0)),
+            "humidity": float(data.get("humidity", 80.0)),
+            "rainfall": float(data.get("rainfall", 1000.0))
+        }
+        
+        success = add_farmer(farmer_data)
+        if success:
+            return {"status": "success", "message": f"Farmer {farmer_data['name']} added successfully!"}
+        else:
+            return {"status": "error", "message": "Failed to store farmer record in SQLite database."}
+            
+    except Exception as e:
+        logger.error(f"Error creating farmer: {e}")
+        return {"status": "error", "message": str(e)}
+
+@app.put("/api/farmers/{mobile}")
+async def update_farmer_endpoint(mobile: str, request: Request):
+    """Update farmer fields in SQLite"""
+    try:
+        data = await request.json()
+        success = update_farmer_fields(mobile, data)
+        if success:
+            return {"status": "success", "message": "Farmer updated successfully!"}
+        else:
+            return {"status": "error", "message": "Failed to update farmer record in SQLite database."}
+    except Exception as e:
+        logger.error(f"Error updating farmer: {e}")
+        return {"status": "error", "message": str(e)}
+
+@app.delete("/api/farmers/{mobile}")
+async def delete_farmer_endpoint(mobile: str):
+    """Delete a farmer from SQLite database"""
+    try:
+        success = delete_farmer(mobile)
+        if success:
+            return {"status": "success", "message": "Farmer deleted successfully!"}
+        else:
+            return {"status": "error", "message": "Failed to delete farmer from SQLite database."}
+    except Exception as e:
+        logger.error(f"Error deleting farmer: {e}")
+        return {"status": "error", "message": str(e)}
+
+@app.get("/api/loans")
+async def get_loans():
+    """Get all recent transactions/loans"""
+    return get_all_loans()
+
+@app.post("/api/assess")
+async def assess_credit(request: Request):
+    """Recalculate credit risk and credit limit dynamically"""
+    try:
+        data = await request.json()
+        result = credit_scorer.score(data)
+        return result
+    except Exception as e:
+        logger.error(f"On-the-fly DCS assessment error: {e}")
+        return {"error": str(e)}
+
 # --- ERROR HANDLERS ---
 
 @app.exception_handler(Exception)
@@ -184,6 +279,11 @@ async def global_exception_handler(request: Request, exc: Exception):
 async def startup_event():
     """Called when server starts"""
     logger.info("🌾 AgriFlow server starting...")
+    try:
+        from whatsapp import get_state_manager
+        await get_state_manager()
+    except Exception as e:
+        logger.error(f"Failed to initialize StateManager on startup: {e}")
     logger.info("WhatsApp webhook ready at: /webhook/whatsapp")
     logger.info("Mandi webhook ready at: /webhook/mandi")
 

@@ -11,6 +11,8 @@ requests==2.31.0
 twilio==8.10.0
 razorpay==1.4.1
 python-dotenv==1.0.0
-shap==0.43.0
+
 pydantic==2.5.0
 python-multipart==0.0.6
+redis>=5.0.0
+reportlab>=4.0.0

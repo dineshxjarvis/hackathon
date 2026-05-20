@@ -39,65 +39,62 @@ def get_db():
     finally:
         db.close()
 
-# ORM Models
-class Farmer(Base):
-    """Farmer profile model"""
-    __tablename__ = "farmers"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    farmer_id = Column(String, unique=True, index=True)
-    name = Column(String, index=True)
-    phone = Column(String, unique=True, index=True)
-    district = Column(String)
-    land_size_ha = Column(Float)
-    soil_health = Column(JSON)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+# ORM Models are now defined in models.py
 
-class Assessment(Base):
-    """Credit risk assessment model"""
-    __tablename__ = "assessments"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    farmer_id = Column(String, index=True)
-    dcs_score = Column(Float)  # Digital Credit Score (0-100)
-    ndvi_score = Column(Float)  # Vegetation health (0-100)
-    risk_level = Column(String)  # LOW, MEDIUM, HIGH
-    recommended_amount = Column(Float)  # In INR
-    assessment_date = Column(DateTime, default=datetime.utcnow)
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-class Transaction(Base):
-    """Transaction/Payout model"""
-    __tablename__ = "transactions"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    farmer_id = Column(String, index=True)
-    upi_id = Column(String)
-    amount = Column(Float)  # In INR
-    status = Column(String)  # PENDING, SUCCESS, FAILED
-    razorpay_id = Column(String, nullable=True)
-    triggered_by = Column(String)  # MANDI_SALE, MANUAL, SCHEDULER
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
-class WhatsAppLog(Base):
-    """WhatsApp interaction log"""
-    __tablename__ = "whatsapp_logs"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    phone = Column(String, index=True)
-    message_in = Column(String)
-    message_out = Column(String)
-    interaction_type = Column(String)  # QUERY, ASSESSMENT, PAYMENT
-    created_at = Column(DateTime, default=datetime.utcnow)
+def migrate_sqlite():
+    """Run lightweight schema migrations for SQLite database to add missing columns safely"""
+    from sqlalchemy import text
+    try:
+        with engine.begin() as conn:
+            # Check farmers table columns
+            farmers_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(farmers)")).fetchall()}
+            if farmers_cols:
+                if "farmer_id" not in farmers_cols:
+                    conn.execute(text("ALTER TABLE farmers ADD COLUMN farmer_id VARCHAR(50)"))
+                    logger.info("Migrated: Added farmer_id column to farmers table")
+                if "is_tenant_farmer" not in farmers_cols:
+                    conn.execute(text("ALTER TABLE farmers ADD COLUMN is_tenant_farmer BOOLEAN DEFAULT 0"))
+                    logger.info("Migrated: Added is_tenant_farmer column to farmers table")
+                if "created_at" not in farmers_cols:
+                    conn.execute(text("ALTER TABLE farmers ADD COLUMN created_at DATETIME"))
+                    logger.info("Migrated: Added created_at column to farmers table")
+                if "updated_at" not in farmers_cols:
+                    conn.execute(text("ALTER TABLE farmers ADD COLUMN updated_at DATETIME"))
+                    logger.info("Migrated: Added updated_at column to farmers table")
+            
+            # Check loans table columns
+            loans_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(loans)")).fetchall()}
+            if loans_cols:
+                if "cooling_off_expires_at" not in loans_cols:
+                    conn.execute(text("ALTER TABLE loans ADD COLUMN cooling_off_expires_at DATETIME"))
+                    logger.info("Migrated: Added cooling_off_expires_at column to loans table")
+                if "is_cancelled" not in loans_cols:
+                    conn.execute(text("ALTER TABLE loans ADD COLUMN is_cancelled BOOLEAN DEFAULT 0"))
+                    logger.info("Migrated: Added is_cancelled column to loans table")
+                if "shap_explanations" not in loans_cols:
+                    conn.execute(text("ALTER TABLE loans ADD COLUMN shap_explanations JSON"))
+                    logger.info("Migrated: Added shap_explanations column to loans table")
+                if "kfs_pdf_path" not in loans_cols:
+                    conn.execute(text("ALTER TABLE loans ADD COLUMN kfs_pdf_path VARCHAR(255)"))
+                    logger.info("Migrated: Added kfs_pdf_path column to loans table")
+                if "created_at" not in loans_cols:
+                    conn.execute(text("ALTER TABLE loans ADD COLUMN created_at DATETIME"))
+                    logger.info("Migrated: Added created_at column to loans table")
+                if "updated_at" not in loans_cols:
+                    conn.execute(text("ALTER TABLE loans ADD COLUMN updated_at DATETIME"))
+                    logger.info("Migrated: Added updated_at column to loans table")
+    except Exception as e:
+        logger.warning(f"Lightweight SQLite migration skipped/failed: {e}")
 
 # Create all tables
 def init_db():
     """Initialize database tables"""
     try:
+        # Import models here to ensure they are registered with Base before create_all
+        import models
         Base.metadata.create_all(bind=engine)
         logger.info("Database tables created successfully")
+        migrate_sqlite()
     except Exception as e:
         logger.error(f"Failed to create database tables: {e}")
         raise

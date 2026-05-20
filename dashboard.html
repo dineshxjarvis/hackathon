@@ -1,0 +1,3086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriFlow - Digital Agricultural Credit & Payouts Dashboard</title>
+    
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Premium Vanilla CSS Styling -->
+    <style>
+        :root {
+            --bg-color: #070d0a;
+            --surface-color: rgba(12, 28, 19, 0.45);
+            --surface-hover: rgba(18, 44, 30, 0.65);
+            --border-color: rgba(16, 185, 129, 0.15);
+            --border-glow: rgba(16, 185, 129, 0.35);
+            --text-primary: #f0fdf4;
+            --text-secondary: #a7f3d0;
+            --text-muted: #6ee7b7;
+            --accent-emerald: #10b981;
+            --accent-mint: #34d399;
+            --accent-gold: #fbbf24;
+            --accent-gold-dark: #d97706;
+            --accent-red: #f87171;
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --glow-color: rgba(16, 185, 129, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(6, 78, 59, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(4, 120, 87, 0.15) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* --- LAYOUT STRUCTURE --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2.5rem;
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            background-color: rgba(7, 13, 10, 0.8);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-logo span {
+            font-size: 1.8rem;
+        }
+
+        .header-logo h1 {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.6rem;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-mint));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge-live {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--accent-emerald);
+            color: var(--accent-mint);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-live::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                grid-template-columns: 1.2fr 1fr;
+            }
+        }
+
+        /* --- GLASSMORPHIC CARDS --- */
+        .glass-card {
+            background: var(--surface-color);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: var(--glass-shadow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.03), transparent);
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 12px 40px 0 rgba(16, 185, 129, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+            padding-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* --- OVERVIEW KPIS --- */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+            grid-column: 1 / -1;
+        }
+
+        .kpi-card {
+            text-align: center;
+            padding: 1.25rem;
+            border-radius: 12px;
+            background: rgba(8, 20, 14, 0.6);
+            border: 1px solid rgba(16, 185, 129, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .kpi-val {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.75rem;
+            color: var(--accent-mint);
+            text-shadow: 0 0 15px rgba(52, 211, 153, 0.25);
+        }
+
+        .kpi-lbl {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+
+        /* --- FARMER DIRECTORY --- */
+        .farmer-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .farmer-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .farmer-list::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.25);
+            border-radius: 4px;
+        }
+
+        @media (min-width: 640px) {
+            .farmer-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .farmer-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- PAGINATION STYLES --- */
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            background: rgba(8, 20, 14, 0.5);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .pagination-info {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .pagination-btn {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--accent-mint);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.35rem 0.65rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .pagination-btn:hover {
+            background: var(--accent-emerald);
+            color: #022c22;
+            border-color: var(--accent-emerald);
+        }
+
+        .pagination-btn:disabled {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .pagination-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            padding: 0 0.5rem;
+        }
+
+        .farmer-item {
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            background: rgba(9, 21, 14, 0.4);
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .farmer-item:hover {
+            background: var(--surface-hover);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .farmer-item.active {
+            border-color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.08);
+            box-shadow: inset 0 0 12px rgba(16, 185, 129, 0.1);
+        }
+
+        .farmer-item.active::after {
+            content: 'Active Target';
+            position: absolute;
+            top: 6px;
+            right: 12px;
+            font-size: 0.65rem;
+            background: var(--accent-emerald);
+            color: #052e16;
+            font-weight: 700;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .farmer-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .farmer-name {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .farmer-details {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .farmer-metrics {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.35rem;
+        }
+
+        .metric-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+        }
+
+        .badge-green {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--accent-mint);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-gold {
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--accent-gold);
+            border-color: rgba(251, 191, 36, 0.2);
+        }
+
+        /* --- CREDIT RISK CALCULATOR SIMULATOR --- */
+        .simulator-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .simulator-layout {
+                grid-template-columns: 1.2fr 1fr;
+            }
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .slider-val {
+            color: var(--accent-mint);
+            font-weight: 700;
+        }
+
+        /* Premium Custom Range Input Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: rgba(16, 185, 129, 0.15);
+            border-radius: 3px;
+            border: 1px solid rgba(16, 185, 129, 0.08);
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: var(--accent-mint);
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+            transition: transform 0.1s ease;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Circular Gauge Credit score visualization */
+        .gauge-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(6, 17, 12, 0.5);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+            border: 1px solid rgba(16, 185, 129, 0.05);
+            text-align: center;
+        }
+
+        .gauge-svg-wrap {
+            position: relative;
+            width: 150px;
+            height: 150px;
+        }
+
+        .gauge-circle-bg {
+            fill: none;
+            stroke: rgba(16, 185, 129, 0.1);
+            stroke-width: 10;
+        }
+
+        .gauge-circle-fill {
+            fill: none;
+            stroke: var(--accent-mint);
+            stroke-width: 10;
+            stroke-linecap: round;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.5));
+        }
+
+        .gauge-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .gauge-percent {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: var(--text-primary);
+        }
+
+        .gauge-status {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border-radius: 9999px;
+            margin-top: 0.25rem;
+            display: inline-block;
+        }
+
+        .status-approved { background: rgba(16, 185, 129, 0.15); color: var(--accent-mint); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .status-review { background: rgba(251, 191, 36, 0.15); color: var(--accent-gold); border: 1px solid rgba(251, 191, 36, 0.3); }
+        .status-rejected { background: rgba(248, 113, 113, 0.15); color: var(--accent-red); border: 1px solid rgba(248, 113, 113, 0.3); }
+
+        .gauge-limit {
+            margin-top: 1rem;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--accent-gold);
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.2);
+        }
+
+        .gauge-limit-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* --- TWILIO WHATSAPP BOT EMULATOR --- */
+        .emulator-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        /* Smartphone Frame styling */
+        .phone-frame {
+            width: 320px;
+            height: 560px;
+            background: #020604;
+            border: 8px solid #1f2937;
+            border-radius: 36px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(16, 185, 129, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Dynamic screen notch */
+        .phone-notch {
+            width: 140px;
+            height: 18px;
+            background: #1f2937;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            z-index: 10;
+        }
+
+        .phone-header {
+            background: #064e3b;
+            padding: 1.5rem 1rem 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+            z-index: 5;
+        }
+
+        .phone-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--accent-mint);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            color: #064e3b;
+            font-weight: 800;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.3);
+        }
+
+        .phone-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-title-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .phone-title-status {
+            font-size: 0.65rem;
+            color: var(--accent-mint);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 600;
+        }
+
+        .phone-title-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent-mint);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .phone-chat-area {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background: 
+                radial-gradient(circle at 50% 50%, #061f14, #020604 80%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            scroll-behavior: smooth;
+        }
+
+        /* Customize Scrollbar in Emulator */
+        .phone-chat-area::-webkit-scrollbar {
+            width: 4px;
+        }
+        .phone-chat-area::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 2px;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 0.65rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+            animation: pop-bubble 0.25s ease-out;
+        }
+
+        @keyframes pop-bubble {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .bubble-bot {
+            background: #0c1a12;
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            align-self: flex-start;
+            color: var(--text-primary);
+            border-bottom-left-radius: 2px;
+            white-space: pre-line;
+        }
+
+        .bubble-user {
+            background: var(--accent-emerald);
+            align-self: flex-end;
+            color: #022c22;
+            font-weight: 500;
+            border-bottom-right-radius: 2px;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
+        }
+
+        .phone-input-bar {
+            padding: 0.75rem;
+            background: #040d08;
+            border-top: 1px solid rgba(16, 185, 129, 0.15);
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .phone-input-bar input {
+            flex: 1;
+            background: #081a11;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .phone-input-bar input:focus {
+            border-color: var(--accent-mint);
+        }
+
+        .phone-send-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent-mint);
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.15s;
+        }
+
+        .phone-send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .phone-send-btn svg {
+            fill: #064e3b;
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Clickable emulator helper buttons */
+        .bot-helpers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-top: 0.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .helper-btn {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: var(--accent-mint);
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .helper-btn:hover {
+            background: var(--accent-emerald);
+            color: #022c22;
+            border-color: var(--accent-emerald);
+        }
+
+        /* --- MANDI SALE SIMULATOR FORM --- */
+        .sim-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .sim-form {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .form-group input, .form-group select {
+            background: rgba(8, 20, 14, 0.6);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 0.65rem 0.85rem;
+            border-radius: 8px;
+            color: var(--text-primary);
+            outline: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent-mint);
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.1);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--accent-emerald), #047857);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #052e16;
+            font-family: var(--font-display);
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            outline: none;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* --- TRANSACTION Timeline --- */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        /* Customize scrollbar */
+        .timeline::-webkit-scrollbar {
+            width: 4px;
+        }
+        .timeline::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.15);
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 1.75rem;
+            border-left: 2px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-mint);
+            border: 2px solid var(--bg-color);
+            box-shadow: 0 0 6px var(--accent-mint);
+        }
+
+        .timeline-item.payment::before {
+            background: var(--accent-gold);
+            box-shadow: 0 0 6px var(--accent-gold);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .timeline-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .timeline-amount {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--accent-mint);
+        }
+
+        .timeline-amount.payment {
+            color: var(--accent-gold);
+        }
+
+        .timeline-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* --- SUCCESS MODAL OVERLAY --- */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(2, 6, 4, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: rgba(12, 28, 19, 0.95);
+            border: 1px solid var(--accent-mint);
+            border-radius: 20px;
+            padding: 2.25rem;
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.25);
+            text-align: center;
+            animation: modal-enter 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modal-enter {
+            0% { transform: scale(0.9) translateY(20px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .modal-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 2px solid var(--accent-mint);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.75rem;
+            margin: 0 auto 1.25rem;
+            color: var(--accent-mint);
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+        }
+
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-body {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        /* Invoice styling inside modal */
+        .invoice-card {
+            background: rgba(8, 20, 14, 0.8);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border-bottom: 1px dashed rgba(16, 185, 129, 0.08);
+            padding-bottom: 0.25rem;
+        }
+
+        .invoice-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--accent-mint);
+        }
+
+        .btn-modal-close {
+            background: var(--accent-mint);
+            border: none;
+            color: #052e16;
+            font-family: var(--font-display);
+            font-weight: 700;
+            padding: 0.65rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .btn-modal-close:hover {
+            transform: scale(1.03);
+            filter: brightness(1.15);
+        }
+
+        /* --- FARMER PROFILE MODAL OVERLAY & GRID --- */
+        .modal-wide {
+            max-width: 720px;
+            width: 95%;
+            background: rgba(8, 22, 14, 0.98);
+            border: 1px solid var(--accent-mint);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.35);
+            animation: modal-enter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-header-left h3 {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .profile-header-left p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .profile-badge {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--accent-mint);
+            color: var(--accent-mint);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .profile-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .profile-section {
+            background: rgba(4, 12, 8, 0.6);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .profile-section-title {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent-mint);
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+            padding-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.05);
+        }
+
+        .profile-row:last-child {
+            border-bottom: none;
+        }
+
+        .profile-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .profile-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .profile-value.highlight {
+            color: var(--accent-gold);
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.25);
+        }
+
+        .profile-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            border-top: 1px solid rgba(16, 185, 129, 0.15);
+            padding-top: 1.25rem;
+        }
+
+        .btn-profile-action {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: var(--accent-mint);
+            font-family: var(--font-display);
+            font-weight: 700;
+            padding: 0.55rem 1.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            outline: none;
+            font-size: 0.85rem;
+        }
+
+        .btn-profile-action:hover {
+            background: var(--accent-emerald);
+            color: #022c22;
+            border-color: var(--accent-emerald);
+            transform: translateY(-1px);
+        }
+
+        .btn-profile-primary {
+            background: var(--accent-mint);
+            border: none;
+            color: #052e16;
+        }
+
+        .btn-profile-primary:hover {
+            background: var(--accent-mint);
+            color: #052e16;
+            filter: brightness(1.15);
+        }
+
+        .farmer-name-clickable {
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+            border-bottom: 1px dashed rgba(16, 185, 129, 0.45);
+        }
+
+        .farmer-name-clickable:hover {
+            color: var(--accent-mint);
+            border-bottom: 1px solid var(--accent-mint);
+            text-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+        }
+
+        /* --- MULTI-VIEW & PREMIUM SIDEBAR LAYOUT --- */
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(8, 20, 14, 0.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 200;
+            padding: 1.75rem 1.25rem;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .sidebar-brand .brand-icon {
+            font-size: 1.8rem;
+        }
+
+        .sidebar-brand h2 {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-mint));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-badge-wrap {
+            margin-bottom: 2rem;
+            padding: 0 0.5rem;
+        }
+
+        .sidebar-badge-wrap .badge-live {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.1);
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .menu-item-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 500;
+            width: 100%;
+            outline: none;
+        }
+
+        .menu-item-btn:hover {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.15);
+            color: var(--accent-mint);
+            transform: translateX(4px);
+        }
+
+        .menu-item-btn.active {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--accent-mint);
+            color: var(--text-primary);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 1rem 0.5rem 0;
+            border-top: 1px solid rgba(16, 185, 129, 0.08);
+            text-align: center;
+        }
+
+        .main-viewport {
+            margin-left: 280px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 2.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(7, 13, 10, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .current-view-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--text-primary);
+        }
+
+        /* --- ACTIVE TARGET MINI-HUD --- */
+        .active-hud-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.1);
+            animation: pulse-hud 2s infinite;
+        }
+
+        @keyframes pulse-hud {
+            0% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.1); }
+            50% { box-shadow: 0 0 15px rgba(251, 191, 36, 0.25); border-color: var(--accent-gold-dark); }
+            100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.1); }
+        }
+
+        .hud-label {
+            opacity: 0.8;
+            font-weight: 500;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .hud-value {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .hud-crop {
+            color: var(--accent-mint);
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+
+        .content-container {
+            padding: 2.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            flex: 1;
+        }
+
+        /* --- APP VIEWS & TRANSITIONS --- */
+        .app-view {
+            display: none;
+            width: 100%;
+        }
+
+        .app-view.active {
+            display: block;
+        }
+
+        .fade-in {
+            animation: scaleFade 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes scaleFade {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* --- RESPONSIVE SIDEBAR ADJUSTMENTS --- */
+        @media (max-width: 1024px) {
+            .app-layout {
+                flex-direction: column;
+            }
+            .sidebar {
+                position: relative;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                height: auto;
+                padding: 1.25rem;
+            }
+            .sidebar-badge-wrap {
+                margin-bottom: 1rem;
+            }
+            .main-viewport {
+                margin-left: 0;
+            }
+            .sidebar-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .menu-item-btn {
+                width: auto;
+                padding: 0.5rem 0.85rem;
+                font-size: 0.85rem;
+            }
+            .top-navbar {
+                padding: 1rem 1.5rem;
+            }
+            .content-container {
+                padding: 1.5rem;
+            }
+        }
+
+        /* --- DATABASE STUDIO CELL & GRID STYLES --- */
+        .db-studio-table th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            background: rgba(6, 78, 59, 0.4);
+            white-space: nowrap;
+        }
+        .db-studio-table td {
+            padding: 0.35rem 0.5rem;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+            border-right: 1px solid rgba(16, 185, 129, 0.1);
+            white-space: nowrap;
+        }
+        .db-studio-table tr:hover {
+            background: rgba(16, 185, 129, 0.04);
+        }
+        .db-grid-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            padding: 0.25rem 0.4rem;
+            border-radius: 4px;
+            outline: none;
+            transition: background 0.15s, box-shadow 0.15s;
+        }
+        .db-grid-input:focus {
+            background: rgba(16, 185, 129, 0.12);
+            box-shadow: inset 0 0 0 1px var(--accent-mint);
+        }
+        .btn-db-delete {
+            background: transparent;
+            border: none;
+            color: var(--accent-red);
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            transition: background 0.15s;
+        }
+        .btn-db-delete:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- FIXED LEFT NAV SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">🌾</span>
+                <h2>AgriFlow</h2>
+            </div>
+            <div class="sidebar-badge-wrap">
+                <div class="badge-live">Digital Node Connected</div>
+            </div>
+            <nav class="sidebar-menu">
+                <button class="menu-item-btn active" id="btn-view-directory" onclick="switchView('view-directory')">
+                    <span class="menu-icon">👨‍🌾</span>
+                    <span class="menu-label">Farmer Directory</span>
+                </button>
+                <button class="menu-item-btn" id="btn-view-credit-simulator" onclick="switchView('view-credit-simulator')">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-label">Credit Simulator</span>
+                </button>
+                <button class="menu-item-btn" id="btn-view-mandi-simulator" onclick="switchView('view-mandi-simulator')">
+                    <span class="menu-icon">🚜</span>
+                    <span class="menu-label">Mandi Repayment</span>
+                </button>
+                <button class="menu-item-btn" id="btn-view-whatsapp-bot" onclick="switchView('view-whatsapp-bot')">
+                    <span class="menu-icon">📱</span>
+                    <span class="menu-label">WhatsApp Sandbox</span>
+                </button>
+                <button class="menu-item-btn" id="btn-view-audit-logs" onclick="switchView('view-audit-logs')">
+                    <span class="menu-icon">🧾</span>
+                    <span class="menu-label">Live Audit Logs</span>
+                </button>
+                <button class="menu-item-btn" id="btn-view-db-studio" onclick="switchView('view-db-studio')">
+                    <span class="menu-icon">🗄️</span>
+                    <span class="menu-label">DB Grid Studio</span>
+                </button>
+                <button class="menu-item-btn" id="btn-view-add-farmer" onclick="switchView('view-add-farmer')">
+                    <span class="menu-icon">➕</span>
+                    <span class="menu-label">Add Farmer</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <span style="font-size: 0.75rem; color: var(--text-muted);">AgriFlow Node v1.2.0</span>
+            </div>
+        </aside>
+
+        <!-- MAIN VIEWPORT CONTAINER -->
+        <main class="main-viewport">
+            
+            <!-- STICKY TOP NAVBAR -->
+            <header class="top-navbar">
+                <div class="nav-left">
+                    <h2 class="current-view-title" id="active-view-title">👨‍🌾 Farmer Directory</h2>
+                </div>
+                <div class="nav-right">
+                    <!-- Mini-HUD active farmer target -->
+                    <div class="active-hud-badge" id="active-hud-container" style="display: none;">
+                        <span class="hud-label">Active Target:</span>
+                        <span class="hud-value" id="hud-farmer-name">Raj Kumar</span>
+                        <span class="hud-crop" id="hud-farmer-crop">(Rice)</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- VIEWPORT CONTENT CONTAINER -->
+            <div class="content-container">
+                
+                <!-- STICKY GLOBAL KPI CARD ROW -->
+                <div class="overview-grid">
+                    <div class="kpi-card">
+                        <span class="kpi-val" id="kpi-farmers-count">5</span>
+                        <span class="kpi-lbl">Farmers Enrolled</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-val" id="kpi-active-loans">₹40,000</span>
+                        <span class="kpi-lbl">Total Disbursed</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-val" id="kpi-repaid">₹3,335</span>
+                        <span class="kpi-lbl">Total Repayments</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-val" id="kpi-avg-ndvi">0.74</span>
+                        <span class="kpi-lbl">Avg NDVI Index</span>
+                    </div>
+                </div>
+
+                <!-- VIEW 1: FARMER DIRECTORY -->
+                <div class="app-view fade-in active" id="view-directory">
+                    <div class="glass-card">
+                        <div class="card-header" style="margin-bottom: 0.5rem;">
+                            <h2 class="card-title">👨‍🌾 Farmer Directory</h2>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 500;">Select target for simulator</span>
+                        </div>
+                        <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem;">
+                            <input type="text" id="farmer-search-input" placeholder="🔍 Search by name, crop, mobile or district..." oninput="filterFarmers()" style="flex: 1; background: rgba(8, 20, 14, 0.6); border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.55rem 1rem; border-radius: 8px; color: var(--text-primary); outline: none; font-size: 0.85rem; transition: border-color 0.2s;">
+                        </div>
+                        <div class="farmer-list" id="farmers-list-container">
+                            <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">Loading farmer database...</div>
+                        </div>
+                        
+                        <div class="pagination-bar" id="pagination-controls-bar" style="display: none;">
+                            <div class="pagination-info" id="pagination-info-text">
+                                Showing 0-0 of 0 entries
+                            </div>
+                            <div style="display: flex; gap: 0.35rem; align-items: center;">
+                                <button class="pagination-btn" id="btn-page-first" onclick="goToPage(1)">&laquo; First</button>
+                                <button class="pagination-btn" id="btn-page-prev" onclick="changePage(-1)">&lsaquo; Prev</button>
+                                <span class="pagination-status" id="pagination-page-num">Page 1 of 1</span>
+                                <button class="pagination-btn" id="btn-page-next" onclick="changePage(1)">Next &rsaquo;</button>
+                                <button class="pagination-btn" id="btn-page-last" onclick="goToLastPage()">Last &raquo;</button>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <span style="font-size: 0.75rem; color: var(--text-secondary);">Show:</span>
+                                <select id="pagination-size-select" onchange="changePageSize()" style="background: rgba(8, 20, 14, 0.6); border: 1px solid rgba(16, 185, 129, 0.2); color: var(--text-primary); border-radius: 6px; padding: 0.25rem 0.5rem; font-size: 0.75rem; outline: none; cursor: pointer;">
+                                    <option value="10" selected>10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="200">200</option>
+                                    <option value="500">500</option>
+                                    <option value="1000">1000</option>
+                                    <option value="2000">2000</option>
+                                    <option value="5000">All</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: CREDIT SCORE SIMULATOR -->
+                <div class="app-view fade-in" id="view-credit-simulator" style="display: none;">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title">📊 Digital Credit Score (DCS) Simulator</h2>
+                        </div>
+                        <div class="simulator-layout">
+                            
+                            <div class="slider-group">
+                                <div class="slider-container">
+                                    <div class="slider-header">
+                                        <span>Land Size (Acres)</span>
+                                        <span class="slider-val"><span id="val-land">2.5</span> Acres</span>
+                                    </div>
+                                    <input type="range" id="slider-land" min="0.5" max="10.0" step="0.1" value="2.5">
+                                </div>
+
+                                <div class="slider-container">
+                                    <div class="slider-header">
+                                        <span>Crop Health Index (NDVI)</span>
+                                        <span class="slider-val" id="val-ndvi-lbl"><span id="val-ndvi">0.70</span> (Excellent)</span>
+                                    </div>
+                                    <input type="range" id="slider-ndvi" min="0.2" max="1.0" step="0.01" value="0.70">
+                                </div>
+
+                                <div class="slider-container">
+                                    <div class="slider-header">
+                                        <span>Weather Climate Safety</span>
+                                        <span class="slider-val"><span id="val-weather">90</span>%</span>
+                                    </div>
+                                    <input type="range" id="slider-weather" min="30" max="100" step="5" value="90">
+                                </div>
+
+                                <div class="slider-container">
+                                    <div class="slider-header">
+                                        <span>Community Group Credit Repayment</span>
+                                        <span class="slider-val"><span id="val-group">90</span>%</span>
+                                    </div>
+                                    <input type="range" id="slider-group" min="30" max="100" step="5" value="90">
+                                </div>
+                            </div>
+
+                            <div class="gauge-container">
+                                <div class="gauge-svg-wrap">
+                                    <svg width="150" height="150" viewBox="0 0 150 150">
+                                        <circle class="gauge-circle-bg" cx="75" cy="75" r="65"></circle>
+                                        <circle class="gauge-circle-fill" id="gauge-score-fill" cx="75" cy="75" r="65"></circle>
+                                    </svg>
+                                    <div class="gauge-text">
+                                        <div class="gauge-percent" id="gauge-score-val">74.0%</div>
+                                        <span class="gauge-status status-approved" id="gauge-status-badge">Approved</span>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 1rem;">
+                                    <div class="gauge-limit" id="gauge-limit-val">₹52,000</div>
+                                    <div class="gauge-limit-label">Disbursement Limit</div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 3: MANDI SALE SIMULATOR -->
+                <div class="app-view fade-in" id="view-mandi-simulator" style="display: none;">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title">🚜 e-NAM Mandi Repayment Simulator</h2>
+                        </div>
+                        <form class="sim-form" id="mandi-simulator-form" onsubmit="handleMandiSubmit(event)">
+                            <div class="form-group">
+                                <label for="mandi-farmer-select">Select Farmer Mobile</label>
+                                <select id="mandi-farmer-select" required>
+                                    <!-- Synced to active farmer -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="mandi-commodity">Commodity / Crop</label>
+                                <select id="mandi-commodity" required>
+                                    <option value="Rice">Rice (நெல்)</option>
+                                    <option value="Sugarcane">Sugarcane (கரும்பு)</option>
+                                    <option value="Maize">Maize (சோளம்)</option>
+                                    <option value="Groundnut">Groundnut (நிலக்கடலை)</option>
+                                    <option value="Cotton">Cotton (பருத்தி)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="mandi-qty">Quantity (Quintals)</label>
+                                <input type="number" id="mandi-qty" min="0.5" max="100.0" step="0.1" value="5.0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="mandi-amount">Sale Amount (INR)</label>
+                                <input type="number" id="mandi-amount" min="100" max="200000" value="16000" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <button type="submit" class="btn-submit">
+                                    <span>Simulate Crop Sale Trigger</span>
+                                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- VIEW 4: WHATSAPP BOT SANDBOX -->
+                <div class="app-view fade-in" id="view-whatsapp-bot" style="display: none;">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title">📱 Twilio WhatsApp Bot Emulator</h2>
+                        </div>
+                        
+                        <div class="emulator-panel">
+                            <div class="phone-frame">
+                                <div class="phone-notch"></div>
+                                
+                                <div class="phone-header">
+                                    <div class="phone-avatar">🌾</div>
+                                    <div class="phone-title">
+                                        <span class="phone-title-name">AgriFlow Virtual Bot</span>
+                                        <span class="phone-title-status">Online Test Server</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="phone-chat-area" id="chat-messages-container">
+                                    <div class="chat-bubble bubble-bot">
+                                        🌾 <b>வரவேற்பு! Welcome to AgriFlow!</b>
+                                        
+                                        This is a simulated Twilio sandbox. You can chat with our AI credit agent right here!
+                                        
+                                        Reply <b>"Hi"</b> or click the starter commands below to begin your onboarding.
+                                    </div>
+                                </div>
+
+                                <div class="bot-helpers">
+                                    <button class="helper-btn" onclick="sendQuickMessage('Hi')">"Hi"</button>
+                                    <button class="helper-btn" onclick="sendQuickMessage('7890')">"7890" (OTP)</button>
+                                    <button class="helper-btn" onclick="sendQuickMessage('1')">"1" (Yes)</button>
+                                    <button class="helper-btn" onclick="sendQuickMessage('2')">"2" (No)</button>
+                                </div>
+                                
+                                <div class="phone-input-bar">
+                                    <input type="text" id="phone-chat-input" placeholder="Type a WhatsApp response..." onkeypress="handleChatEnter(event)">
+                                    <button class="phone-send-btn" onclick="submitChatMessage()">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 5: TRANSACTION AUDIT LOGS -->
+                <div class="app-view fade-in" id="view-audit-logs" style="display: none;">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title">🧾 SQLite Live Audit Timeline</h2>
+                        </div>
+                        <div class="timeline" id="transactions-timeline">
+                            <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">Loading transaction logs...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 6: ADD NEW FARMER -->
+                <div class="app-view fade-in" id="view-add-farmer" style="display: none;">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title">➕ Add New Farmer Profile</h2>
+                        </div>
+                        <form class="sim-form" id="add-farmer-form" onsubmit="handleAddFarmerSubmit(event)">
+                            <!-- Column 1: Personal & Identity Details -->
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <h3 style="font-family: var(--font-display); font-size: 1rem; color: var(--accent-mint); border-bottom: 1px solid rgba(16, 185, 129, 0.1); padding-bottom: 0.35rem; margin-bottom: 0.5rem;">👤 Identity & Regional Info</h3>
+                                
+                                <div class="form-group">
+                                    <label for="reg-name">Full Name</label>
+                                    <input type="text" id="reg-name" placeholder="e.g. Senthil Kumar" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-mobile">Mobile Number (10 digits)</label>
+                                    <input type="tel" id="reg-mobile" placeholder="e.g. 9876543210" pattern="[0-9]{10}" title="Please enter a valid 10-digit mobile number" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-district">District Location</label>
+                                    <input type="text" id="reg-district" placeholder="e.g. Madurai" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-crop">Primary Crop Commodity</label>
+                                    <select id="reg-crop" required>
+                                        <option value="Rice">Rice (நெல்)</option>
+                                        <option value="Sugarcane">Sugarcane (கரும்பு)</option>
+                                        <option value="Maize">Maize (சோளம்)</option>
+                                        <option value="Groundnut">Groundnut (நிலக்கடலை)</option>
+                                        <option value="Cotton">Cotton (பருத்தி)</option>
+                                        <option value="Banana">Banana (வாழைப்பழம்)</option>
+                                        <option value="Mango">Mango (மாம்பழம்)</option>
+                                        <option value="Coconut">Coconut (தேங்காய்)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Column 2: Soil Cards & Satellite Metrics -->
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <h3 style="font-family: var(--font-display); font-size: 1rem; color: var(--accent-mint); border-bottom: 1px solid rgba(16, 185, 129, 0.1); padding-bottom: 0.35rem; margin-bottom: 0.5rem;">🛰️ Agronomics & Environmental Metrics</h3>
+                                
+                                <div class="form-group">
+                                    <label for="reg-land">Land Area Size (Acres)</label>
+                                    <input type="number" id="reg-land" min="0.1" max="100.0" step="0.01" value="2.50" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-ph">Soil pH Level (0.0 - 14.0)</label>
+                                    <input type="number" id="reg-ph" min="0.0" max="14.0" step="0.1" value="6.5" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reg-ndvi">Satellite NDVI (0.0 - 1.0)</label>
+                                    <input type="number" id="reg-ndvi" min="0.00" max="1.00" step="0.01" value="0.75" required>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
+                                    <div class="form-group">
+                                        <label for="reg-n">Nitrogen (N)</label>
+                                        <input type="number" id="reg-n" min="0" max="500" value="80" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="reg-p">Phosphorus (P)</label>
+                                        <input type="number" id="reg-p" min="0" max="500" value="40" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="reg-k">Potassium (K)</label>
+                                        <input type="number" id="reg-k" min="0" max="500" value="40" required>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
+                                    <div class="form-group">
+                                        <label for="reg-humidity">Humidity (%)</label>
+                                        <input type="number" id="reg-humidity" min="0" max="100" value="80" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="reg-rainfall">Rainfall (mm)</label>
+                                        <input type="number" id="reg-rainfall" min="0" max="10000" value="1000" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Full width submit button -->
+                            <div class="form-group full-width" style="margin-top: 1rem;">
+                                <button type="submit" class="btn-submit">
+                                    <span>➕ Register New Farmer Profile</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- VIEW 7: DATABASE GRID STUDIO (Supabase style) -->
+                <div class="app-view fade-in" id="view-db-studio" style="display: none;">
+                    <div class="glass-card" style="max-width: 100%; overflow: hidden;">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                            <div>
+                                <h2 class="card-title">🗄️ SQLite Database Grid Studio</h2>
+                                <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 500;">Interactive Supabase-style table editor. Direct inline edits & writes to SQLite.</span>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn-profile-action btn-profile-primary" onclick="switchView('view-add-farmer')" style="font-size: 0.75rem; padding: 0.45rem 1rem;">➕ Add Row</button>
+                                <button class="btn-profile-action" onclick="loadFarmers()" style="font-size: 0.75rem; padding: 0.45rem 1rem;">🔄 Refresh</button>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 1rem;">
+                            <input type="text" id="db-search-input" placeholder="🔍 Filter rows by any value..." oninput="filterDbStudioTable()" style="width: 100%; background: rgba(8, 20, 14, 0.6); border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.55rem 1rem; border-radius: 8px; color: var(--text-primary); outline: none; font-size: 0.85rem; transition: border-color 0.2s;">
+                        </div>
+
+                        <div class="db-table-wrapper" style="overflow-x: auto; max-width: 100%; border: 1px solid rgba(16, 185, 129, 0.15); border-radius: 12px; background: rgba(4, 12, 8, 0.5); max-height: 550px;">
+                            <table class="db-studio-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8rem; font-family: monospace; table-layout: auto;">
+                                <thead>
+                                    <tr style="background: rgba(16, 185, 129, 0.15); border-bottom: 1px solid rgba(16, 185, 129, 0.25); position: sticky; top: 0; z-index: 10;">
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); width: 80px;">Actions</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1);">Mobile (ID)</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); min-width: 120px;">Name</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); min-width: 100px;">District</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); min-width: 100px;">Crop</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); width: 80px;">Land (Ac)</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); width: 70px;">Soil pH</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); width: 70px;">N (mg/kg)</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); width: 70px;">P (mg/kg)</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); width: 70px;">K (mg/kg)</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); width: 70px;">NDVI</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); width: 70px;">Humidity</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); border-right: 1px solid rgba(16, 185, 129, 0.1); width: 75px;">Rain (mm)</th>
+                                        <th style="padding: 0.75rem 1rem; color: var(--accent-mint); width: 80px;">DCS Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="db-studio-tbody">
+                                    <tr>
+                                        <td colspan="14" style="text-align: center; padding: 2rem; color: var(--text-secondary);">Loading database grid...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- --- RECEIPT MODAL --- -->
+    <div class="overlay" id="receipt-overlay">
+        <div class="modal">
+            <div class="modal-icon">✓</div>
+            <h3 class="modal-title">Repayment Succeeded!</h3>
+            <p class="modal-body" id="receipt-modal-msg">Invoice of agricultural sale from e-NAM webhook successfully processed.</p>
+            
+            <div class="invoice-card">
+                <div class="invoice-row">
+                    <span>Farmer Mobile</span>
+                    <span id="inv-mobile">9176543210</span>
+                </div>
+                <div class="invoice-row">
+                    <span>Commodity</span>
+                    <span id="inv-crop">Rice</span>
+                </div>
+                <div class="invoice-row">
+                    <span>Crop Sale Amount</span>
+                    <span id="inv-sale">₹16,000.00</span>
+                </div>
+                <div class="invoice-row">
+                    <span>Auto-Deducted EMI</span>
+                    <span id="inv-emi" style="color: var(--accent-gold); font-weight: 600;">-₹667.00</span>
+                </div>
+                <div class="invoice-row">
+                    <span>Transferred to Farmer</span>
+                    <span id="inv-net">₹15,333.00</span>
+                </div>
+            </div>
+            
+            <button class="btn-modal-close" onclick="closeReceiptModal()">Close Receipt</button>
+        </div>
+    </div>
+
+    <!-- --- DETAILED FARMER PROFILE MODAL --- -->
+    <div class="overlay" id="profile-overlay">
+        <div class="modal-wide">
+            <div class="profile-header">
+                <div class="profile-header-left">
+                    <h3 id="prof-name">Raj Kumar</h3>
+                    <p>Comprehensive Digital Registry Profile Record</p>
+                </div>
+                <div class="profile-badge" id="prof-crop-badge">RICE</div>
+            </div>
+            
+            <div class="profile-grid">
+                <!-- Section 1: Personal & Identity Details -->
+                <div class="profile-section">
+                    <h4 class="profile-section-title">👤 Identity & Personal Records</h4>
+                    <div class="profile-row">
+                        <span class="profile-label">Full Name</span>
+                        <span class="profile-value" id="prof-fullname">Raj Kumar</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Mobile Number</span>
+                        <span class="profile-value" id="prof-mobile">9176543210</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Aadhar ID</span>
+                        <span class="profile-value" id="prof-aadhar">XXXX-XXXX-3210</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">e-NAM Member ID</span>
+                        <span class="profile-value" id="prof-enam">TN-ENAM-76543210</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">PM-KISAN Beneficiary ID</span>
+                        <span class="profile-value" id="prof-pmkisan">PMK-TN-9176-3210</span>
+                    </div>
+                </div>
+                
+                <!-- Section 2: Bank Account & Financial Details -->
+                <div class="profile-section">
+                    <h4 class="profile-section-title">🏦 Bank & Financial Directives</h4>
+                    <div class="profile-row">
+                        <span class="profile-label">Bank Name</span>
+                        <span class="profile-value" id="prof-bank-name">State Bank of India</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Account Number</span>
+                        <span class="profile-value" id="prof-bank-acc">XXXX-XXXX-XX-3210</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">IFSC Code</span>
+                        <span class="profile-value" id="prof-bank-ifsc">SBIN0003210</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Direct Credit Limit</span>
+                        <span class="profile-value highlight" id="prof-credit-limit">₹52,000</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Outstanding Balance</span>
+                        <span class="profile-value highlight" id="prof-credit-outstanding">₹0</span>
+                    </div>
+                </div>
+                
+                <!-- Section 3: Agricultural Diagnostics & Soil Metrics -->
+                <div class="profile-section">
+                    <h4 class="profile-section-title">🧪 Agronomic & Soil Health Card</h4>
+                    <div class="profile-row">
+                        <span class="profile-label">Land Size Area</span>
+                        <span class="profile-value" id="prof-land-acres">6.17 Acres</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Soil pH Level</span>
+                        <span class="profile-value" id="prof-soil-ph">6.8</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Nitrogen (N)</span>
+                        <span class="profile-value" id="prof-soil-n">90.0 ppm</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Phosphorus (P)</span>
+                        <span class="profile-value" id="prof-soil-p">42.0 ppm</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Potassium (K)</span>
+                        <span class="profile-value" id="prof-soil-k">43.0 ppm</span>
+                    </div>
+                </div>
+                
+                <!-- Section 4: Atmospheric & Remote Sensing Indices -->
+                <div class="profile-section">
+                    <h4 class="profile-section-title">🛰️ Atmosphere & Satellite NDVI</h4>
+                    <div class="profile-row">
+                        <span class="profile-label">Satellite NDVI index</span>
+                        <span class="profile-value" id="prof-ndvi">0.78 (Excellent)</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Ambient Humidity</span>
+                        <span class="profile-value" id="prof-humidity">82.0%</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Average Annual Rainfall</span>
+                        <span class="profile-value" id="prof-rainfall">202.9 mm</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">District Location</span>
+                        <span class="profile-value" id="prof-location">Madurai</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Credit Score (DCS)</span>
+                        <span class="profile-value highlight" id="prof-dcs-percent">74.0%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-actions">
+                <button class="btn-profile-action" onclick="simulateRepaymentFromProfile()">⚡ Repay Outstanding</button>
+                <button class="btn-profile-action" onclick="simulateReassessmentFromProfile()">📊 Reassess Credit</button>
+                <button class="btn-profile-action btn-profile-primary" onclick="closeFarmerProfileModal()">Done / Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- FRONTEND INTERACTIVE LOGIC --- -->
+    <script>
+        let farmersData = [];
+        let filteredFarmersList = [];
+        let selectedFarmer = null;
+        let currentPage = 1;
+        let itemsPerPage = 10;
+
+        // --- MULTI-VIEW SWITCH CONTROLLER ---
+        function switchView(viewId) {
+            // Hide all app-views
+            document.querySelectorAll(".app-view").forEach(view => {
+                view.style.display = "none";
+                view.classList.remove("active");
+            });
+            
+            // Show target view
+            const targetView = document.getElementById(viewId);
+            if (targetView) {
+                targetView.style.display = "block";
+                // Trigger reflow to restart animation
+                void targetView.offsetWidth;
+                targetView.classList.add("active");
+            }
+            
+            // Remove active class from all menu items
+            document.querySelectorAll(".menu-item-btn").forEach(btn => {
+                btn.classList.remove("active");
+            });
+            
+            // Highlight target menu button
+            const activeBtn = document.getElementById(`btn-${viewId}`);
+            if (activeBtn) {
+                activeBtn.classList.add("active");
+            }
+            
+            // Update Top Bar View Title
+            const titles = {
+                'view-directory': '👨‍🌾 Farmer Directory',
+                'view-credit-simulator': '📊 Digital Credit Score Simulator',
+                'view-mandi-simulator': '🚜 e-NAM Mandi Repayment Simulator',
+                'view-whatsapp-bot': '📱 WhatsApp Sandbox Emulator',
+                'view-audit-logs': '🧾 Live SQLite Audit Logs',
+                'view-db-studio': '🗄️ Database Grid Studio',
+                'view-add-farmer': '➕ Add New Farmer'
+            };
+            const activeViewTitle = document.getElementById("active-view-title");
+            if (activeViewTitle) {
+                activeViewTitle.innerText = titles[viewId] || "AgriFlow Dashboard";
+            }
+            
+            // Auto-load database grid if switched to DB Studio
+            if (viewId === 'view-db-studio') {
+                renderDbStudioTable();
+            }
+        }
+
+        // --- DATABASE STUDIO RENDERER (Supabase-style Interactive Grid) ---
+        function renderDbStudioTable(listToRender = null) {
+            const tbody = document.getElementById("db-studio-tbody");
+            if (!tbody) return;
+            
+            const data = listToRender || farmersData;
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="14" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                            No records found in SQLite database. Click "Add Row" or sync from the Bot tab!
+                        </td>
+                    </tr>`;
+                return;
+            }
+            
+            let htmlBuffer = "";
+            data.forEach(farmer => {
+                htmlBuffer += `
+                    <tr id="db-row-${farmer.mobile}" style="border-bottom: 1px solid rgba(16, 185, 129, 0.1);">
+                        <td style="padding: 0.35rem 0.5rem; text-align: center; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <button class="btn-db-delete" onclick="handleDbRowDelete('${farmer.mobile}')" title="Delete Row from SQLite">🗑️</button>
+                        </td>
+                        <td style="padding: 0.35rem 0.75rem; color: var(--text-muted); font-weight: bold; border-right: 1px solid rgba(16, 185, 129, 0.1);">${farmer.mobile}</td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="text" class="db-grid-input" value="${farmer.name}" onchange="handleDbCellChange('${farmer.mobile}', 'name', this)">
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="text" class="db-grid-input" value="${farmer.district}" onchange="handleDbCellChange('${farmer.mobile}', 'district', this)">
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <select class="db-grid-input" onchange="handleDbCellChange('${farmer.mobile}', 'crop', this)" style="background: rgba(8, 20, 14, 0.95); border: none;">
+                                <option value="Rice" ${farmer.crop === 'Rice' ? 'selected' : ''}>Rice</option>
+                                <option value="Sugarcane" ${farmer.crop === 'Sugarcane' ? 'selected' : ''}>Sugarcane</option>
+                                <option value="Maize" ${farmer.crop === 'Maize' ? 'selected' : ''}>Maize</option>
+                                <option value="Groundnut" ${farmer.crop === 'Groundnut' ? 'selected' : ''}>Groundnut</option>
+                                <option value="Cotton" ${farmer.crop === 'Cotton' ? 'selected' : ''}>Cotton</option>
+                                <option value="Banana" ${farmer.crop === 'Banana' ? 'selected' : ''}>Banana</option>
+                                <option value="Mango" ${farmer.crop === 'Mango' ? 'selected' : ''}>Mango</option>
+                                <option value="Coconut" ${farmer.crop === 'Coconut' ? 'selected' : ''}>Coconut</option>
+                            </select>
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="number" step="0.01" class="db-grid-input" value="${farmer.land_acres.toFixed(2)}" onchange="handleDbCellChange('${farmer.mobile}', 'land_acres', this)">
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="number" step="0.1" class="db-grid-input" value="${farmer.soil_ph ? farmer.soil_ph.toFixed(1) : '6.5'}" onchange="handleDbCellChange('${farmer.mobile}', 'soil_ph', this)">
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="number" class="db-grid-input" value="${farmer.nitrogen ? farmer.nitrogen.toFixed(0) : '80'}" onchange="handleDbCellChange('${farmer.mobile}', 'nitrogen', this)">
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="number" class="db-grid-input" value="${farmer.phosphorus ? farmer.phosphorus.toFixed(0) : '40'}" onchange="handleDbCellChange('${farmer.mobile}', 'phosphorus', this)">
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="number" class="db-grid-input" value="${farmer.potassium ? farmer.potassium.toFixed(0) : '40'}" onchange="handleDbCellChange('${farmer.mobile}', 'potassium', this)">
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="number" step="0.01" class="db-grid-input" value="${farmer.ndvi.toFixed(2)}" onchange="handleDbCellChange('${farmer.mobile}', 'ndvi', this)">
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="number" step="0.1" class="db-grid-input" value="${farmer.humidity ? farmer.humidity.toFixed(1) : '80.0'}" onchange="handleDbCellChange('${farmer.mobile}', 'humidity', this)">
+                        </td>
+                        <td style="padding: 0.25rem; border-right: 1px solid rgba(16, 185, 129, 0.1);">
+                            <input type="number" step="0.1" class="db-grid-input" value="${farmer.rainfall ? farmer.rainfall.toFixed(0) : '1000'}" onchange="handleDbCellChange('${farmer.mobile}', 'rainfall', this)">
+                        </td>
+                        <td style="padding: 0.35rem 0.75rem; color: var(--accent-gold); font-weight: bold;">${farmer.dcs_score ? (farmer.dcs_score * 100).toFixed(1) : '74.0'}%</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = htmlBuffer;
+        }
+
+        // --- INLINE CELL CHANGE WRITER (Instant PUT to SQLite) ---
+        async function handleDbCellChange(mobile, field, inputEl) {
+            let val = inputEl.value;
+            if (field === 'land_acres' || field === 'soil_ph' || field === 'ndvi' || field === 'humidity' || field === 'rainfall') {
+                val = parseFloat(val) || 0.0;
+            } else if (field === 'nitrogen' || field === 'phosphorus' || field === 'potassium') {
+                val = parseInt(val) || 0;
+            }
+            
+            const payload = {};
+            payload[field] = val;
+            
+            inputEl.style.boxShadow = "inset 0 0 0 1px var(--accent-gold)";
+            
+            try {
+                const response = await fetch(`/api/farmers/${mobile}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    inputEl.style.boxShadow = "inset 0 0 0 1px var(--accent-emerald)";
+                    setTimeout(() => {
+                        inputEl.style.boxShadow = "";
+                    }, 1200);
+                    
+                    const responseFresh = await fetch("/api/farmers");
+                    farmersData = await responseFresh.json();
+                    
+                    const searchVal = document.getElementById("db-search-input").value.trim().toLowerCase();
+                    if (searchVal) {
+                        filterDbStudioTable();
+                    } else {
+                        filteredFarmersList = farmersData;
+                    }
+                } else {
+                    inputEl.style.boxShadow = "inset 0 0 0 1px var(--accent-red)";
+                    alert("Failed to write to SQLite: " + result.message);
+                }
+            } catch (err) {
+                console.error("Error writing to database:", err);
+                inputEl.style.boxShadow = "inset 0 0 0 1px var(--accent-red)";
+            }
+        }
+
+        // --- INSTANT ROW DELETION CONTROLLER ---
+        async function handleDbRowDelete(mobile) {
+            if (!confirm(`⚠️ Are you sure you want to permanently delete farmer record ${mobile} from SQLite? This will also purge their associated loans.`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/farmers/${mobile}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const row = document.getElementById(`db-row-${mobile}`);
+                    if (row) {
+                        row.style.transition = "all 0.3s";
+                        row.style.opacity = "0";
+                        row.style.transform = "translateX(-20px)";
+                        setTimeout(() => {
+                            loadFarmers();
+                            loadTransactions();
+                            renderDbStudioTable();
+                        }, 300);
+                    }
+                } else {
+                    alert("Delete failed: " + result.message);
+                }
+            } catch (err) {
+                console.error("Error during deletion:", err);
+            }
+        }
+
+        // --- INSTANT CASE-INSENSITIVE FUZZY GRID FILTER ---
+        function filterDbStudioTable() {
+            const query = document.getElementById("db-search-input").value.toLowerCase().trim();
+            if (!query) {
+                renderDbStudioTable(farmersData);
+            } else {
+                const filtered = farmersData.filter(farmer => {
+                    return (
+                        farmer.name.toLowerCase().includes(query) ||
+                        farmer.mobile.includes(query) ||
+                        farmer.district.toLowerCase().includes(query) ||
+                        (farmer.crop && farmer.crop.toLowerCase().includes(query)) ||
+                        String(farmer.land_acres).includes(query) ||
+                        String(farmer.soil_ph).includes(query) ||
+                        String(farmer.nitrogen).includes(query) ||
+                        String(farmer.phosphorus).includes(query) ||
+                        String(farmer.potassium).includes(query)
+                    );
+                });
+                renderDbStudioTable(filtered);
+            }
+        }
+
+        // Helper to map NDVI value to health description
+        function getNDVIStatusText(ndvi) {
+            if (ndvi >= 0.85) return "Exceptional";
+            if (ndvi >= 0.70) return "Excellent";
+            if (ndvi >= 0.55) return "Healthy";
+            if (ndvi >= 0.45) return "Moderate";
+            return "Stressed";
+        }
+
+        // On document load
+        document.addEventListener("DOMContentLoaded", () => {
+            loadFarmers();
+            loadTransactions();
+            
+            // Add slider listeners for risk simulator
+            const sliders = ['land', 'ndvi', 'weather', 'group'];
+            sliders.forEach(slider => {
+                document.getElementById(`slider-${slider}`).addEventListener("input", updateSimulatorFromSliders);
+            });
+
+            // Add change listener to Mandi commodity to filter farmer mobile options dynamically
+            document.getElementById("mandi-commodity").addEventListener("change", (e) => {
+                updateFarmersDropdownByCrop(e.target.value);
+            });
+
+            // Add change listener to Mandi farmer select to sync with main active farmer
+            document.getElementById("mandi-farmer-select").addEventListener("change", (e) => {
+                if (e.target.value) {
+                    selectActiveFarmer(e.target.value);
+                }
+            });
+        });
+
+        const CROP_TAMIL_MAP = {
+            "Rice": "நெல்",
+            "Maize": "சோளம்",
+            "Cotton": "பருத்தி",
+            "Coconut": "தேங்காய்",
+            "Coffee": "காபி",
+            "Sugarcane": "கரும்பு",
+            "Groundnut": "நிலக்கடலை",
+            "Jute": "சணல்",
+            "Banana": "வாழைப்பழம்",
+            "Mango": "மாம்பழம்",
+            "Grapes": "திராட்சை",
+            "Watermelon": "தர்பூசணி",
+            "Muskmelon": "முலாம்பழம்",
+            "Apple": "ஆப்பிள்",
+            "Orange": "ஆரஞ்சு",
+            "Papaya": "பப்பாளி",
+            "Pomegranate": "மாதுளை",
+            "Chickpea": "கொண்டைக்கடலை",
+            "Kidneybeans": "ராஜ்மா",
+            "Pigeonpeas": "துவரம்பருப்பு",
+            "Mothbeans": "நரிப்பயறு",
+            "Mungbean": "பாசிப்பயறு",
+            "Blackgram": "உளுந்து",
+            "Lentil": "பருப்பு"
+        };
+
+        function populateCommodityDropdown(data) {
+            const selectEl = document.getElementById("mandi-commodity");
+            selectEl.innerHTML = "";
+            const crops = [...new Set(data.map(f => f.crop))].sort();
+            crops.forEach(crop => {
+                const opt = document.createElement("option");
+                opt.value = crop;
+                const tamilName = CROP_TAMIL_MAP[crop] || "";
+                opt.innerText = tamilName ? `${crop} (${tamilName})` : crop;
+                selectEl.appendChild(opt);
+            });
+        }
+
+        function updateFarmersDropdownByCrop(selectedCrop) {
+            const selectElement = document.getElementById("mandi-farmer-select");
+            selectElement.innerHTML = "";
+            const matchingFarmers = farmersData.filter(f => f.crop.toLowerCase() === selectedCrop.toLowerCase());
+            
+            if (matchingFarmers.length === 0) {
+                const option = document.createElement("option");
+                option.value = "";
+                option.innerText = "No farmers growing this crop";
+                selectElement.appendChild(option);
+                return;
+            }
+            
+            matchingFarmers.forEach(farmer => {
+                const option = document.createElement("option");
+                option.value = farmer.mobile;
+                option.innerText = `${farmer.name} (${farmer.mobile})`;
+                selectElement.appendChild(option);
+            });
+            
+            if (selectedFarmer && selectedFarmer.crop.toLowerCase() === selectedCrop.toLowerCase()) {
+                selectElement.value = selectedFarmer.mobile;
+            } else if (matchingFarmers.length > 0) {
+                selectElement.value = matchingFarmers[0].mobile;
+                selectActiveFarmer(matchingFarmers[0].mobile);
+            }
+        }
+
+        // --- FETCH FARMERS DATABASE ---
+        async function loadFarmers() {
+            try {
+                const response = await fetch("/api/farmers");
+                const data = await response.json();
+                farmersData = data;
+                filteredFarmersList = data;
+                currentPage = 1;
+                
+                // Update KPI counter dynamically
+                document.getElementById("kpi-farmers-count").innerText = data.length.toLocaleString();
+                
+                if (data.length === 0) {
+                    document.getElementById("farmers-list-container").innerHTML = `<div style="text-align: center; color: var(--accent-red);">No farmers found in SQLite!</div>`;
+                    return;
+                }
+                
+                // Dynamically populate commodity options based on actual DB records
+                populateCommodityDropdown(data);
+                
+                // Pre-fill active selection on first item
+                if (data.length > 0) {
+                    selectedFarmer = data[0];
+                    syncActiveFarmerToUI(data[0]);
+                }
+                
+                // Render list
+                renderFarmersList(filteredFarmersList);
+                
+            } catch (err) {
+                console.error("Error loading farmers:", err);
+            }
+        }
+
+        // --- RENDER FARMERS DIRECTORY (Blazing Fast Paged Rendering) ---
+        function renderFarmersList(listToRender) {
+            const container = document.getElementById("farmers-list-container");
+            container.innerHTML = "";
+            
+            const totalItems = listToRender.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+            
+            // Adjust current page if out of bounds
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+            
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = Math.min(startIdx + itemsPerPage, totalItems);
+            
+            const subset = listToRender.slice(startIdx, endIdx);
+            
+            const controlsBar = document.getElementById("pagination-controls-bar");
+            if (subset.length === 0) {
+                container.innerHTML = `<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">No matching farmers found in directory.</div>`;
+                if (controlsBar) controlsBar.style.display = "none";
+                return;
+            }
+            
+            if (controlsBar) controlsBar.style.display = "flex";
+            
+            let htmlBuffer = "";
+            subset.forEach((farmer) => {
+                const ndviStatus = getNDVIStatusText(farmer.ndvi);
+                const ndviBadgeClass = farmer.ndvi >= 0.70 ? "badge-green" : "badge-gold";
+                const isItemActive = (selectedFarmer && String(selectedFarmer.mobile) === String(farmer.mobile)) ? "active" : "";
+                
+                htmlBuffer += `
+                    <div class="farmer-item ${isItemActive}" id="farmer-item-${farmer.mobile}" onclick="openFarmerProfileModal(event, '${farmer.mobile}')" title="Click to view full personal profile details">
+                        <div class="farmer-meta">
+                            <div class="farmer-name">
+                                <span class="farmer-name-clickable">👤 ${farmer.name}</span>
+                                <span style="font-size: 0.75rem; color: var(--accent-gold); font-weight: 600;">(${farmer.crop || 'Crop'})</span>
+                            </div>
+                            <div class="farmer-details">📱 ${farmer.mobile} | 📍 ${farmer.district}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">📐 Land Size: <strong>${farmer.land_acres.toFixed(2)} Acres</strong> | 💧 Humidity: <strong>${farmer.humidity ? farmer.humidity.toFixed(1) : '80.0'}%</strong></div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">🧪 N-P-K: <strong>${farmer.nitrogen ? farmer.nitrogen.toFixed(0) : '75'}-${farmer.phosphorus ? farmer.phosphorus.toFixed(0) : '40'}-${farmer.potassium ? farmer.potassium.toFixed(0) : '40'}</strong> | 🌧️ Rain: <strong>${farmer.rainfall ? farmer.rainfall.toFixed(0) : '1000'} mm</strong></div>
+                        </div>
+                        <div class="farmer-metrics">
+                            <div class="metric-badge ${ndviBadgeClass}">NDVI: ${farmer.ndvi.toFixed(2)} (${ndviStatus})</div>
+                            <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent-mint); margin-top: 0.25rem;">pH: ${farmer.soil_ph ? farmer.soil_ph.toFixed(1) : '6.8'}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = htmlBuffer;
+            
+            // Update pagination UI elements
+            document.getElementById("pagination-info-text").innerText = `Showing ${totalItems === 0 ? 0 : startIdx + 1}-${endIdx} of ${totalItems.toLocaleString()} entries`;
+            document.getElementById("pagination-page-num").innerText = `Page ${currentPage} of ${totalPages}`;
+            
+            // Enable/disable buttons
+            document.getElementById("btn-page-first").disabled = (currentPage === 1);
+            document.getElementById("btn-page-prev").disabled = (currentPage === 1);
+            document.getElementById("btn-page-next").disabled = (currentPage === totalPages);
+            document.getElementById("btn-page-last").disabled = (currentPage === totalPages);
+        }
+
+        // --- FILTER FARMERS (Case Insensitive Instant Search) ---
+        function filterFarmers() {
+            const query = document.getElementById("farmer-search-input").value.toLowerCase().trim();
+            if (!query) {
+                filteredFarmersList = farmersData;
+            } else {
+                filteredFarmersList = farmersData.filter(farmer => {
+                    return (
+                        farmer.name.toLowerCase().includes(query) ||
+                        (farmer.crop && farmer.crop.toLowerCase().includes(query)) ||
+                        farmer.mobile.includes(query) ||
+                        farmer.district.toLowerCase().includes(query)
+                    );
+                });
+            }
+            currentPage = 1;
+            renderFarmersList(filteredFarmersList);
+        }
+
+        // --- PAGINATION ACTIONS ---
+        function changePage(delta) {
+            currentPage += delta;
+            renderFarmersList(filteredFarmersList);
+        }
+        
+        function goToPage(page) {
+            currentPage = page;
+            renderFarmersList(filteredFarmersList);
+        }
+        
+        function goToLastPage() {
+            const totalPages = Math.max(1, Math.ceil(filteredFarmersList.length / itemsPerPage));
+            goToPage(totalPages);
+        }
+        
+        function changePageSize() {
+            itemsPerPage = parseInt(document.getElementById("pagination-size-select").value);
+            currentPage = 1;
+            renderFarmersList(filteredFarmersList);
+        }
+
+        // --- FETCH SQLite TRANSACTIONS ---
+        async function loadTransactions() {
+            try {
+                const response = await fetch("/api/loans");
+                const loans = await response.json();
+                
+                const container = document.getElementById("transactions-timeline");
+                if (loans.length === 0) {
+                    container.innerHTML = `<div style="text-align: center; color: var(--text-secondary); padding: 1rem;">No recent transaction records in SQLite.</div>`;
+                    return;
+                }
+                
+                container.innerHTML = "";
+                
+                let activeSum = 0;
+                let repaidSum = 0;
+                
+                loans.forEach(loan => {
+                    const isPayment = loan.purpose === "AGRICULTURAL_CREDIT" || loan.purpose === "CREDIT_DISBURSEMENT";
+                    const itemClass = isPayment ? "" : "payment";
+                    const amountClass = isPayment ? "" : "payment";
+                    const dateFormatted = new Date(loan.created_at || Date.now()).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    });
+                    
+                    // Accumulate KPI metrics
+                    if (isPayment) {
+                        activeSum += loan.amount;
+                    } else {
+                        repaidSum += loan.amount;
+                    }
+                    
+                    const desc = isPayment 
+                        ? `Approved credit limit disburstment via UPI RazorpayX. Status: ${loan.status}`
+                        : `Mandi crop sale EMI auto-repayment successfully processed. Status: COMPLETED`;
+                        
+                    const title = isPayment ? "Credit Disbursed" : "Auto-EMI Repayment";
+                    const symbol = isPayment ? "+" : "-";
+                    
+                    const timelineHTML = `
+                        <div class="timeline-item ${itemClass}">
+                            <div class="timeline-header">
+                                <div class="timeline-title">${title}</div>
+                                <div class="timeline-time">${dateFormatted}</div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div class="timeline-desc">${desc}</div>
+                                <div class="timeline-amount ${amountClass}">${symbol}₹${loan.amount.toLocaleString()}</div>
+                            </div>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML("beforeend", timelineHTML);
+                });
+                
+                // Update KPI Cards in Header
+                document.getElementById("kpi-active-loans").innerText = `₹${activeSum.toLocaleString()}`;
+                document.getElementById("kpi-repaid").innerText = `₹${repaidSum.toLocaleString()}`;
+                
+            } catch (err) {
+                console.error("Error loading loans:", err);
+            }
+        }
+
+        // --- ACTIVE FARMER INTERACTIVITY ---
+        function selectActiveFarmer(mobile) {
+            const mobileStr = String(mobile || "");
+            // Remove active classes
+            document.querySelectorAll(".farmer-item").forEach(item => item.classList.remove("active"));
+            
+            // Set new active farmer
+            const activeItem = document.getElementById(`farmer-item-${mobileStr}`);
+            if (activeItem) activeItem.classList.add("active");
+            
+            const farmer = farmersData.find(f => String(f.mobile) === mobileStr);
+            if (farmer) {
+                selectedFarmer = farmer;
+                syncActiveFarmerToUI(farmer);
+            }
+        }
+
+        function syncActiveFarmerToUI(farmer) {
+            // Sync values to sliders
+            document.getElementById("slider-land").value = farmer.land_acres;
+            document.getElementById("slider-ndvi").value = farmer.ndvi;
+            
+            // Update slider value displays
+            document.getElementById("val-land").innerText = farmer.land_acres.toFixed(1);
+            document.getElementById("val-ndvi").innerText = farmer.ndvi.toFixed(2);
+            document.getElementById("val-ndvi-lbl").innerHTML = `<span id="val-ndvi">${farmer.ndvi.toFixed(2)}</span> (${getNDVIStatusText(farmer.ndvi)})`;
+            
+            // Sync Mandi form selection dynamically
+            const commoditySelect = document.getElementById("mandi-commodity");
+            if (commoditySelect.value !== farmer.crop) {
+                commoditySelect.value = farmer.crop;
+                updateFarmersDropdownByCrop(farmer.crop);
+            }
+            document.getElementById("mandi-farmer-select").value = farmer.mobile;
+            
+            // Update Top Bar Mini-HUD Target Badge
+            const hudContainer = document.getElementById("active-hud-container");
+            const hudName = document.getElementById("hud-farmer-name");
+            const hudCrop = document.getElementById("hud-farmer-crop");
+            if (hudContainer && hudName && hudCrop) {
+                hudContainer.style.display = "flex";
+                hudName.innerText = farmer.name;
+                hudCrop.innerText = `(${farmer.crop || 'Crop'})`;
+            }
+            
+            // Trigger calculation for the gauges
+            updateSimulatorFromSliders();
+        }
+
+        // --- DIGITAL CREDIT CALCULATOR CONTROLLER ---
+        async function updateSimulatorFromSliders() {
+            const land = parseFloat(document.getElementById("slider-land").value);
+            const ndvi = parseFloat(document.getElementById("slider-ndvi").value);
+            const weather = parseFloat(document.getElementById("slider-weather").value) / 100;
+            const group = parseFloat(document.getElementById("slider-group").value) / 100;
+            
+            // Sync text readouts
+            document.getElementById("val-land").innerText = land.toFixed(1);
+            document.getElementById("val-ndvi").innerText = ndvi.toFixed(2);
+            document.getElementById("val-ndvi-lbl").innerHTML = `<span id="val-ndvi">${ndvi.toFixed(2)}</span> (${getNDVIStatusText(ndvi)})`;
+            document.getElementById("val-weather").innerText = (weather * 100).toFixed(0);
+            document.getElementById("val-group").innerText = (group * 100).toFixed(0);
+            
+            // Post payload to backend assessment endpoint
+            try {
+                const response = await fetch("/api/assess", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        land_acres: land,
+                        ndvi: ndvi,
+                        weather_risk: weather,
+                        group_risk: group
+                    })
+                });
+                
+                const res = await response.json();
+                
+                if (res.error) {
+                    console.error("Assessment endpoint failed:", res.error);
+                    return;
+                }
+                
+                // Update Circular Gauge
+                const scorePercent = res.dcs_percent;
+                document.getElementById("gauge-score-val").innerText = `${scorePercent.toFixed(1)}%`;
+                document.getElementById("gauge-limit-val").innerText = `₹${res.limit.toLocaleString()}`;
+                
+                // Animate circle gauge stroke-dashoffset (dasharray is 440)
+                const offset = 440 - (440 * (scorePercent / 100));
+                document.getElementById("gauge-score-fill").style.strokeDashoffset = offset;
+                
+                // Sync status badges
+                const badge = document.getElementById("gauge-status-badge");
+                badge.innerText = res.status.replace("_", " ");
+                badge.className = "gauge-status";
+                
+                if (res.status === "APPROVED") {
+                    badge.classList.add("status-approved");
+                } else if (res.status === "UNDER_REVIEW") {
+                    badge.classList.add("status-review");
+                } else {
+                    badge.classList.add("status-rejected");
+                }
+                
+            } catch (err) {
+                console.error("Error invoking credit score assessment API:", err);
+            }
+        }
+
+        // --- WHATSAPP TWILIO EMULATOR CONTROLLER ---
+        function handleChatEnter(event) {
+            if (event.key === "Enter") {
+                submitChatMessage();
+            }
+        }
+
+        function sendQuickMessage(text) {
+            document.getElementById("phone-chat-input").value = text;
+            submitChatMessage();
+        }
+
+        async function submitChatMessage() {
+            const inputElement = document.getElementById("phone-chat-input");
+            const message = inputElement.value.trim();
+            if (!message) return;
+            
+            inputElement.value = "";
+            
+            // Append user bubble to chat
+            appendChatBubble(message, "bubble-user");
+            
+            // Show loading placeholder
+            const loadingId = "bubble-loader-" + Date.now();
+            appendChatBubble("Typing...", "bubble-bot", loadingId);
+            
+            // Fetch target mobile (last 4 digits matching active selected farmer, else default sample)
+            const activeMobile = selectedFarmer ? selectedFarmer.mobile : "9176543210";
+            
+            try {
+                // Post payload matching Twilio WhatsApp webhook spec
+                const formData = new URLSearchParams();
+                formData.append("From", `whatsapp:${activeMobile}`);
+                formData.append("Body", message);
+                
+                const response = await fetch("/webhook/whatsapp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: formData.toString()
+                });
+                
+                const textXml = await response.text();
+                
+                // Parse XML TwiML Response
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(textXml, "text/xml");
+                const botReply = xmlDoc.getElementsByTagName("Message")[0].textContent;
+                
+                // Replace loader with real response
+                document.getElementById(loadingId).innerHTML = botReply;
+                
+                // Auto-refresh transaction timeline in case a loan was created
+                setTimeout(() => {
+                    loadTransactions();
+                }, 1000);
+                
+            } catch (err) {
+                console.error("Error communicating with WhatsApp bot endpoint:", err);
+                document.getElementById(loadingId).innerText = "❌ Connection timed out. Please verify FastAPI backend.";
+            }
+        }
+
+        function appendChatBubble(text, senderClass, elementId = null) {
+            const container = document.getElementById("chat-messages-container");
+            const bubble = document.createElement("div");
+            bubble.className = `chat-bubble ${senderClass}`;
+            if (elementId) bubble.id = elementId;
+            bubble.innerHTML = text;
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // --- MANDI SALE SIMULATOR CONTROLLER ---
+        async function handleMandiSubmit(event) {
+            event.preventDefault();
+            
+            const mobile = document.getElementById("mandi-farmer-select").value;
+            const crop = document.getElementById("mandi-commodity").value;
+            const qty = parseFloat(document.getElementById("mandi-qty").value);
+            const amount = parseFloat(document.getElementById("mandi-amount").value);
+            
+            try {
+                const response = await fetch("/webhook/mandi", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        farmer_mobile: mobile,
+                        commodity: crop,
+                        quantity: qty,
+                        sale_amount: amount,
+                        mandi_id: `ENAM-TN-DEMO-${Date.now().toString().slice(-4)}`
+                    })
+                });
+                
+                const res = await response.json();
+                
+                if (res.status === "SUCCESS") {
+                    // Populate Receipt Modal
+                    document.getElementById("inv-mobile").innerText = res.farmer_mobile;
+                    document.getElementById("inv-crop").innerText = res.commodity;
+                    document.getElementById("inv-sale").innerText = `₹${res.sale_amount.toLocaleString()}`;
+                    document.getElementById("inv-emi").innerText = `-₹${res.emi_deducted.toLocaleString()}`;
+                    document.getElementById("inv-net").innerText = `₹${res.farmer_receives.toLocaleString()}`;
+                    document.getElementById("receipt-modal-msg").innerText = res.message;
+                    
+                    // Show Overlay Modal
+                    document.getElementById("receipt-overlay").classList.add("active");
+                    
+                    // Sync timeline data
+                    loadTransactions();
+                } else {
+                    alert(`Partial EMI: ${res.message || "Failed"}`);
+                }
+                
+            } catch (err) {
+                console.error("Mandi webhook trigger error:", err);
+                alert("Failed to submit webhook! Ensure backend is running.");
+            }
+        }
+
+        function closeReceiptModal() {
+            document.getElementById("receipt-overlay").classList.remove("active");
+        }
+
+        // --- DETAILED PROFILE MODAL CONTROLLERS ---
+        async function openFarmerProfileModal(event, mobile) {
+            if (event) {
+                event.stopPropagation();
+            }
+            
+            console.log("openFarmerProfileModal called for mobile:", mobile);
+            
+            const mobileStr = String(mobile || "");
+            
+            // Also select as active target to synchronize the rest of the UI in background
+            selectActiveFarmer(mobileStr);
+            
+            const farmer = farmersData.find(f => String(f.mobile) === mobileStr);
+            if (!farmer) {
+                console.error("Farmer not found for mobile in modal:", mobileStr);
+                return;
+            }
+            
+            // Populate Modal Content
+            document.getElementById("prof-name").innerText = farmer.name;
+            document.getElementById("prof-crop-badge").innerText = farmer.crop ? farmer.crop.toUpperCase() : "CROP";
+            document.getElementById("prof-fullname").innerText = farmer.name;
+            document.getElementById("prof-mobile").innerText = mobileStr;
+            document.getElementById("prof-location").innerText = farmer.district;
+            
+            // Derive Realistic Identity Records based on Mobile Number
+            const suffix = mobileStr.slice(-4);
+            const prefix = mobileStr.slice(2, 6);
+            document.getElementById("prof-aadhar").innerText = `XXXX-XXXX-${suffix}`;
+            document.getElementById("prof-enam").innerText = `TN-ENAM-${prefix}${suffix}`;
+            document.getElementById("prof-pmkisan").innerText = `PMK-TN-${prefix}-${suffix}`;
+            
+            // Bank Details Mapping
+            const suffixNum = parseInt(suffix);
+            let bankName = "State Bank of India";
+            let bankIfsc = `SBIN000${suffix}`;
+            
+            if (suffixNum % 5 === 1) {
+                bankName = "Canara Bank";
+                bankIfsc = `CNRB000${suffix}`;
+            } else if (suffixNum % 5 === 2) {
+                bankName = "Indian Bank";
+                bankIfsc = `IDIB000${suffix}`;
+            } else if (suffixNum % 5 === 3) {
+                bankName = "Indian Overseas Bank";
+                bankIfsc = `IOBA000${suffix}`;
+            } else if (suffixNum % 5 === 4) {
+                bankName = "Bank of Baroda";
+                bankIfsc = `BARB0${suffix}`;
+            }
+            
+            document.getElementById("prof-bank-name").innerText = bankName;
+            document.getElementById("prof-bank-acc").innerText = `XXXX-XXXX-XX-${suffix}`;
+            document.getElementById("prof-bank-ifsc").innerText = bankIfsc;
+            
+            // Agronomic & Soil Health
+            document.getElementById("prof-land-acres").innerText = `${farmer.land_acres.toFixed(2)} Acres`;
+            document.getElementById("prof-soil-ph").innerText = farmer.soil_ph ? farmer.soil_ph.toFixed(1) : "6.8";
+            document.getElementById("prof-soil-n").innerText = farmer.nitrogen ? `${farmer.nitrogen.toFixed(0)} ppm` : "75 ppm";
+            document.getElementById("prof-soil-p").innerText = farmer.phosphorus ? `${farmer.phosphorus.toFixed(0)} ppm` : "40 ppm";
+            document.getElementById("prof-soil-k").innerText = farmer.potassium ? `${farmer.potassium.toFixed(0)} ppm` : "40 ppm";
+            
+            // Atmospheric & Remote Sensing
+            const ndviStatus = getNDVIStatusText(farmer.ndvi);
+            document.getElementById("prof-ndvi").innerText = `${farmer.ndvi.toFixed(2)} (${ndviStatus})`;
+            document.getElementById("prof-humidity").innerText = farmer.humidity ? `${farmer.humidity.toFixed(1)}%` : "80.0%";
+            document.getElementById("prof-rainfall").innerText = farmer.rainfall ? `${farmer.rainfall.toFixed(1)} mm` : "1000.0 mm";
+            
+            // On-the-fly digital credit assess logic sync
+            const land = farmer.land_acres;
+            const ndvi = farmer.ndvi;
+            // Get standard background risks from current slider values
+            const weather = parseFloat(document.getElementById("slider-weather").value) / 100;
+            const group = parseFloat(document.getElementById("slider-group").value) / 100;
+            
+            const landScore = Math.min(land / 5.0, 1.0);
+            const dcs = (0.3 * landScore + 0.3 * ndvi + 0.2 * weather + 0.2 * group);
+            const dcsPercent = dcs * 100;
+            const baseLimit = 15000;
+            const creditLimit = baseLimit + Math.floor(dcs * 50000);
+            
+            document.getElementById("prof-dcs-percent").innerText = `${dcsPercent.toFixed(1)}%`;
+            document.getElementById("prof-credit-limit").innerText = `₹${creditLimit.toLocaleString()}`;
+            
+            // Retrieve outstanding loan dynamically from the API/transactions list
+            try {
+                const response = await fetch("/api/loans");
+                const loans = await response.json();
+                let outstanding = 0;
+                loans.forEach(loan => {
+                    const loanMobileStr = String(loan.farmer_mobile || "");
+                    if (loanMobileStr.includes(suffix)) {
+                        if (loan.purpose === "AGRICULTURAL_CREDIT" || loan.purpose === "CREDIT_DISBURSEMENT") {
+                            outstanding += loan.amount;
+                        } else {
+                            outstanding -= loan.amount;
+                        }
+                    }
+                });
+                document.getElementById("prof-credit-outstanding").innerText = `₹${Math.max(0, outstanding).toLocaleString()}`;
+            } catch (e) {
+                console.error("Error retrieving outstanding loan:", e);
+                document.getElementById("prof-credit-outstanding").innerText = "₹0";
+            }
+            
+            // Display overlay
+            document.getElementById("profile-overlay").classList.add("active");
+        }
+        
+        function closeFarmerProfileModal() {
+            document.getElementById("profile-overlay").classList.remove("active");
+        }
+        
+        function simulateRepaymentFromProfile() {
+            closeFarmerProfileModal();
+            // Switch to Mandi Repayment view
+            switchView('view-mandi-simulator');
+            // Wait for smooth transition then scroll and pulse
+            setTimeout(() => {
+                const element = document.getElementById("mandi-simulator-form");
+                if (element) {
+                    element.closest(".glass-card").scrollIntoView({ behavior: "smooth", block: "center" });
+                    // Pulse card border to highlight it
+                    element.closest(".glass-card").style.boxShadow = "0 0 30px rgba(251, 191, 36, 0.4)";
+                    element.closest(".glass-card").style.borderColor = "var(--accent-gold)";
+                    setTimeout(() => {
+                        element.closest(".glass-card").style.boxShadow = "";
+                        element.closest(".glass-card").style.borderColor = "";
+                    }, 2000);
+                }
+            }, 300);
+        }
+        
+        function simulateReassessmentFromProfile() {
+            closeFarmerProfileModal();
+            // Switch to Credit Simulator view
+            switchView('view-credit-simulator');
+            // Wait for smooth transition then scroll and pulse
+            setTimeout(() => {
+                const element = document.getElementById("slider-land");
+                if (element) {
+                    element.closest(".glass-card").scrollIntoView({ behavior: "smooth", block: "center" });
+                    // Pulse card border to highlight it
+                    element.closest(".glass-card").style.boxShadow = "0 0 30px rgba(52, 211, 153, 0.4)";
+                    element.closest(".glass-card").style.borderColor = "var(--accent-mint)";
+                    setTimeout(() => {
+                        element.closest(".glass-card").style.boxShadow = "";
+                        element.closest(".glass-card").style.borderColor = "";
+                    }, 2000);
+                }
+            }, 300);
+        }
+
+        async function handleAddFarmerSubmit(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById("reg-name").value.trim();
+            const mobile = document.getElementById("reg-mobile").value.trim();
+            const district = document.getElementById("reg-district").value.trim();
+            const crop = document.getElementById("reg-crop").value;
+            const land = parseFloat(document.getElementById("reg-land").value);
+            const ph = parseFloat(document.getElementById("reg-ph").value);
+            const ndvi = parseFloat(document.getElementById("reg-ndvi").value);
+            const n = parseFloat(document.getElementById("reg-n").value);
+            const p = parseFloat(document.getElementById("reg-p").value);
+            const k = parseFloat(document.getElementById("reg-k").value);
+            const humidity = parseFloat(document.getElementById("reg-humidity").value);
+            const rainfall = parseFloat(document.getElementById("reg-rainfall").value);
+            
+            try {
+                const response = await fetch("/api/farmers", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        name: name,
+                        mobile: mobile,
+                        district: district,
+                        crop: crop,
+                        land_acres: land,
+                        soil_ph: ph,
+                        ndvi: ndvi,
+                        nitrogen: n,
+                        phosphorus: p,
+                        potassium: k,
+                        humidity: humidity,
+                        rainfall: rainfall,
+                        dcs_score: 0.0
+                    })
+                });
+                
+                const res = await response.json();
+                
+                if (res.status === "success") {
+                    alert(res.message || "New farmer profile added successfully!");
+                    
+                    // Reset the form
+                    document.getElementById("add-farmer-form").reset();
+                    
+                    // Reload database
+                    await loadFarmers();
+                    
+                    // Select new farmer as active target
+                    selectActiveFarmer(mobile);
+                    
+                    // Switch back to Directory View
+                    switchView('view-directory');
+                } else {
+                    alert(`Error: ${res.message || "Failed to add farmer"}`);
+                }
+            } catch (err) {
+                console.error("Error submitting new farmer profile:", err);
+                alert("Failed to submit form! Please verify backend is running.");
+            }
+        }
+
+        // (Duplicate getNDVIStatusText removed to keep the comprehensive mapping defined above)
+    </script>
+</body>
+</html>

@@ -24,8 +24,11 @@ print("\n2️⃣ Testing Root Endpoint...")
 try:
     response = requests.get(f"{BASE_URL}/")
     print(f"✅ Status: {response.status_code}")
-    print(f"Message: {response.json()['message']}")
-    print(f"Available endpoints: {list(response.json()['endpoints'].keys())}")
+    if "text/html" in response.headers.get("content-type", ""):
+        print("✅ Message: Served AgriFlow HTML Dashboard UI successfully!")
+    else:
+        print(f"Message: {response.json()['message']}")
+        print(f"Available endpoints: {list(response.json()['endpoints'].keys())}")
 except Exception as e:
     print(f"❌ Error: {e}")
 
